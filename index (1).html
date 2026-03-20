@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XYZ Tech — Sistema de Alquiler</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0a0e1a;
+  --bg2:       #0f1528;
+  --bg3:       #151d35;
+  --panel:     #111827;
+  --glass:     rgba(255,255,255,0.04);
+  --glass-b:   rgba(255,255,255,0.08);
+  --accent:    #3b82f6;
+  --accent2:   #06b6d4;
+  --green:     #10b981;
+  --red:       #ef4444;
+  --amber:     #f59e0b;
+  --purple:    #8b5cf6;
+  --text:      #f0f4ff;
+  --text2:     #8892aa;
+  --text3:     #4b5568;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.13);
+  --r:         10px;
+  --r2:        16px;
+  --r3:        20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG DECORATION */
+body::before {
+  content: '';
+  position: fixed;
+  top: -30vh; left: -20vw;
+  width: 70vw; height: 70vh;
+  background: radial-gradient(ellipse, rgba(59,130,246,0.12) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -20vh; right: -20vw;
+  width: 60vw; height: 60vh;
+  background: radial-gradient(ellipse, rgba(6,182,212,0.08) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+/* LAYOUT */
+.app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 15px; color: white;
+  box-shadow: 0 0 20px rgba(59,130,246,0.4);
+}
+.logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.logo-sub { font-size: 10px; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+.sidebar-nav { padding: 16px 12px; flex: 1; }
+.nav-section { font-size: 10px; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 12px; margin-bottom: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--r);
+  font-size: 14px; font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  position: relative;
+}
+.nav-item:hover { background: var(--glass); color: var(--text); }
+.nav-item.active {
+  background: rgba(59,130,246,0.15);
+  color: #93c5fd;
+  border-color: rgba(59,130,246,0.25);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent2));
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.clock-card {
+  background: var(--glass);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  text-align: center;
+}
+.clock-time { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--accent2); letter-spacing: 1px; }
+.clock-date { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+/* MAIN */
+.main { margin-left: 240px; flex: 1; padding: 32px; min-height: 100vh; }
+
+/* TOPBAR */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 32px;
+}
+.page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; }
+.page-subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+.status-label { font-size: 12px; color: var(--green); }
+
+/* PANELS */
+.panel { display: none; animation: fadeUp 0.35s ease; }
+.panel.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+/* METRIC CARDS */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.metric-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+.metric-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.mc-blue::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.mc-green::before { background: linear-gradient(90deg, var(--green), #34d399); }
+.mc-red::before { background: linear-gradient(90deg, var(--red), #f87171); }
+.mc-amber::before { background: linear-gradient(90deg, var(--amber), #fcd34d); }
+.mc-glow { position: absolute; top: -30px; right: -20px; font-size: 70px; opacity: 0.06; }
+.mc-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); margin-bottom: 10px; }
+.mc-val { font-family: 'Syne', sans-serif; font-size: 34px; font-weight: 700; line-height: 1; }
+.mc-val.blue { color: var(--accent); }
+.mc-val.green { color: var(--green); }
+.mc-val.red { color: var(--red); }
+.mc-val.amber { color: var(--amber); }
+.mc-sub { font-size: 11px; color: var(--text2); margin-top: 8px; }
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card-title .icon { font-size: 18px; }
+
+/* EQUIPMENT GRID */
+.equipo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.equipo-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 16px 10px;
+  text-align: center;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.equipo-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+.equipo-card.libre::after { background: linear-gradient(90deg, var(--green), #34d399); }
+.equipo-card.libre { border-color: rgba(16,185,129,0.2); }
+.equipo-card.libre:hover { background: rgba(16,185,129,0.07); transform: translateY(-2px); }
+.equipo-card.ocupado::after { background: linear-gradient(90deg, var(--red), #f87171); }
+.equipo-card.ocupado { border-color: rgba(239,68,68,0.2); background: rgba(239,68,68,0.04); }
+.eq-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+.eq-name { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.eq-ip { font-size: 9px; color: var(--text3); font-family: monospace; margin-bottom: 8px; }
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.badge-libre { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.badge-ocupado { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.badge-cliente { display: block; font-size: 9px; margin-top: 5px; color: var(--accent2); word-break: break-word; }
+
+/* FORMS */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text2);
+}
+.form-control {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 11px 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+.form-control option { background: var(--bg3); }
+select.form-control { cursor: pointer; }
+
+/* COST PREVIEW */
+.cost-preview {
+  background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.10));
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius: var(--r2);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0;
+  display: none;
+}
+.cost-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: 6px; }
+.cost-value { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; color: white; line-height: 1; }
+.cost-detail { font-size: 11px; color: var(--text2); margin-top: 6px; }
+.cost-icon { font-size: 50px; opacity: 0.2; }
+
+/* SERVICES */
+.svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.svc-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.svc-item:has(input:checked) {
+  border-color: rgba(59,130,246,0.4);
+  background: rgba(59,130,246,0.08);
+}
+.svc-item input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; margin-top: 1px; cursor: pointer; flex-shrink: 0; }
+.svc-label { font-size: 13px; font-weight: 500; }
+.svc-price { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.svc-qty-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: rgba(59,130,246,0.06); border-radius: var(--r); margin-bottom: 8px; font-size: 13px; }
+.svc-qty-row label { color: var(--text2); flex: 1; }
+.svc-qty-row input { width: 70px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); padding: 5px 10px; font-size: 13px; }
+.svc-qty-row input:focus { outline: none; border-color: var(--accent); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 20px;
+  border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #2563eb);
+  color: white;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,130,246,0.45); }
+.btn-success {
+  background: linear-gradient(135deg, var(--green), #059669);
+  color: white;
+  box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+}
+.btn-success:hover { transform: translateY(-1px); }
+.btn-danger {
+  background: linear-gradient(135deg, var(--red), #dc2626);
+  color: white;
+  box-shadow: 0 4px 14px rgba(239,68,68,0.3);
+}
+.btn-danger:hover { transform: translateY(-1px); }
+.btn-ghost {
+  background: var(--glass);
+  border-color: var(--border2);
+  color: var(--text2);
+}
+.btn-ghost:hover { background: var(--glass-b); color: var(--text); border-color: var(--border2); }
+.btn-amber { background: linear-gradient(135deg, var(--amber), #d97706); color: white; box-shadow: 0 4px 14px rgba(245,158,11,0.3); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+/* TABLE */
+.table-wrap {
+  border-radius: var(--r2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead tr { background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); }
+thead th {
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+tbody td { padding: 13px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover { background: var(--glass); }
+.td-mono { font-family: monospace; font-size: 12px; color: var(--text2); }
+
+/* STATUS BADGES */
+.status-live { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.25); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.status-done { background: rgba(255,255,255,0.06); color: var(--text2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 20px; font-size: 11px; }
+
+/* INVOICE — clean white print style */
+.invoice-shell {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: var(--r2);
+  overflow: hidden;
+  margin-top: 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+}
+.invoice-header {
+  background: #ffffff;
+  border-bottom: 2px solid #111827;
+  padding: 28px 32px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.inv-brand { font-family: 'Syne', sans-serif; }
+.inv-brand-name { font-size: 26px; font-weight: 800; color: #111827; letter-spacing: -0.5px; text-transform: uppercase; }
+.inv-brand-sub { font-size: 11px; color: #6b7280; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+.inv-number { text-align: right; }
+.inv-num-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #9ca3af; }
+.inv-num-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: #111827; letter-spacing: -1px; margin-top: 4px; }
+.invoice-body { padding: 28px 32px; }
+.invoice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 28px; }
+.inv-section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #9ca3af; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
+.inv-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; color: #6b7280; }
+.inv-row strong { color: #111827; font-weight: 500; }
+.inv-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+.inv-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #6b7280; padding: 8px 12px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; font-weight: 600; }
+.inv-table td { padding: 11px 12px; border-bottom: 1px solid #f3f4f6; color: #374151; }
+.inv-table tr:last-child td { border-bottom: none; }
+.inv-table td strong { color: #111827; }
+.inv-total-row {
+  background: #111827;
+  border-radius: var(--r);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.inv-total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #9ca3af; }
+.inv-total-val { font-family: 'Syne', sans-serif; font-size: 34px; font-weight: 800; color: #ffffff; }
+.inv-footer { text-align: center; padding: 16px 32px; font-size: 11px; color: #9ca3af; border-top: 1px solid #e5e7eb; letter-spacing: 0.5px; background: #f9fafb; }
+
+/* MODAL */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r3);
+  width: 100%; max-width: 500px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalIn { from { transform: scale(0.9) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; }
+.modal-close { background: var(--glass); border: 1px solid var(--border); color: var(--text2); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { background: var(--glass-b); color: var(--text); }
+.modal-body { padding: 24px; }
+.modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* TOAST */
+#toast-container { position: fixed; top: 24px; right: 24px; z-index: 300; display: flex; flex-direction: column; gap: 8px; width: 320px; }
+.toast {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 13px 16px;
+  font-size: 13px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
+.toast.info { border-left: 3px solid var(--accent); }
+@keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toastOut { to { transform: translateX(110%); opacity: 0; } }
+
+/* SEARCH BAR */
+.search-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.search-input { position: relative; flex: 1; min-width: 200px; }
+.search-input input { padding-left: 38px; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* LEGEND */
+.legend { display: flex; gap: 16px; font-size: 11px; color: var(--text2); margin-top: 12px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px; }
+.empty-icon { font-size: 48px; opacity: 0.3; margin-bottom: 12px; }
+.empty-text { color: var(--text2); font-size: 14px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 20px; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .svc-grid { grid-template-columns: 1fr; }
+  .invoice-grid { grid-template-columns: 1fr; }
+}
+
+/* EXTRA CHARGES */
+.extra-charge-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 10px;
+  align-items: center;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  animation: fadeUp 0.2s ease;
+}
+.extra-charge-row select,
+.extra-charge-row input { font-size: 13px; }
+.extra-charge-row .charge-subtotal {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  min-width: 60px;
+  text-align: right;
+}
+.add-extra-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--glass);
+  border: 1px dashed var(--border2);
+  border-radius: var(--r);
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+.add-extra-btn:hover { background: var(--glass-b); color: var(--accent2); border-color: var(--accent2); }
+.extra-section-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(245,158,11,0.12);
+  border: 1px solid rgba(245,158,11,0.25);
+  color: var(--amber);
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+.inv-extras-divider {
+  border: none;
+  border-top: 1px dashed #d97706;
+  margin: 16px 0 12px;
+}
+
+/* TIMER CARDS on equipo grid */
+.eq-timer {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  display: inline-block;
+}
+.eq-timer.ok   { background: rgba(16,185,129,0.15); color: #34d399; }
+.eq-timer.warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+.eq-timer.crit { background: rgba(239,68,68,0.18);  color: #f87171; animation: timerBlink 0.8s step-end infinite; }
+.eq-timer.done { background: rgba(239,68,68,0.25);  color: #ef4444; }
+@keyframes timerBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ALERT EXPIRED */
+.alert-expired {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeUp 0.3s ease;
+}
+.alert-expired-box {
+  background: var(--bg2);
+  border: 1px solid rgba(239,68,68,0.4);
+  border-radius: var(--r3);
+  padding: 36px 40px;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(239,68,68,0.2);
+}
+.alert-expired-icon { font-size: 52px; margin-bottom: 12px; }
+.alert-expired-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--red); margin-bottom: 8px; }
+.alert-expired-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; line-height: 1.6; }
+
+/* PRINT */
+@media print {
+  .sidebar, .topbar, .btn-group, #toast-container, .card-header .btn, .no-print { display: none !important; }
+  body, .main { background: white !important; color: black !important; margin: 0; }
+  .invoice-shell, .invoice-header, .invoice-body { background: white !important; color: black !important; border: 1px solid #ccc !important; }
+  .inv-brand-name, .inv-num-val, .inv-total-val { color: #1a1a1a !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-bg" id="modal-editar">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>✏️ Editar registro</h3>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nombre del cliente</label><input class="form-control" id="edit-nombre" placeholder="Nombre completo"></div>
+        <div class="form-group"><label class="form-label">Cédula</label><input class="form-control" id="edit-cedula" placeholder="0-000-0000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Hora de entrada</label><input type="time" class="form-control" id="edit-entrada"></div>
+        <div class="form-group"><label class="form-label">Hora de salida</label><input type="time" class="form-control" id="edit-salida"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEdicion()">💾 Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">XYZ</div>
+        <div>
+          <div class="logo-text">TechRent</div>
+          <div class="logo-sub">Empresa XYZ</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="showTab('equipos',this)" id="nav-equipos">
+        <span class="nav-icon">🖥️</span> Estado de equipos
+        <span class="nav-badge" id="badge-libres">11</span>
+      </div>
+      <div class="nav-item" onclick="showTab('nuevo',this)" id="nav-nuevo">
+        <span class="nav-icon">➕</span> Nuevo alquiler
+      </div>
+      <div class="nav-section" style="margin-top:12px">Gestión</div>
+      <div class="nav-item" onclick="showTab('registros',this)" id="nav-registros">
+        <span class="nav-icon">📋</span> Registros
+        <span class="nav-badge" id="badge-regs" style="background:var(--bg3);color:var(--text2)">0</span>
+      </div>
+      <div class="nav-item" onclick="showTab('factura',this)" id="nav-factura">
+        <span class="nav-icon">🧾</span> Facturación
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="clock-card">
+        <div class="clock-time" id="reloj-hora">00:00:00</div>
+        <div class="clock-date" id="reloj-fecha"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== PANEL: EQUIPOS ===== -->
+    <div id="panel-equipos" class="panel active">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Estado de equipos</div>
+          <div class="page-subtitle">Monitoreo en tiempo real de las 11 unidades</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="status-dot"></div>
+          <span class="status-label">Sistema activo</span>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric-card mc-blue">
+          <div class="mc-glow">🖥️</div>
+          <div class="mc-label">Total equipos</div>
+          <div class="mc-val blue">11</div>
+          <div class="mc-sub">3 laptops · 7 PCs · 1 multifuncional</div>
+        </div>
+        <div class="metric-card mc-green">
+          <div class="mc-glow">✅</div>
+          <div class="mc-label">Disponibles</div>
+          <div class="mc-val green" id="m-libres">11</div>
+          <div class="mc-sub" id="m-libres-sub">Listos para alquilar</div>
+        </div>
+        <div class="metric-card mc-red">
+          <div class="mc-glow">🔴</div>
+          <div class="mc-label">En uso</div>
+          <div class="mc-val red" id="m-ocupados">0</div>
+          <div class="mc-sub" id="m-ocupados-sub">Equipos activos ahora</div>
+        </div>
+        <div class="metric-card mc-amber">
+          <div class="mc-glow">💰</div>
+          <div class="mc-label">Ingresos totales</div>
+          <div class="mc-val amber" id="m-ingresos">$0.00</div>
+          <div class="mc-sub" id="m-regs-sub">0 registros</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🗺️</span> Mapa de equipos</div>
+        </div>
+        <div class="equipo-grid" id="equipo-grid"></div>
+        <div class="legend" style="margin-top:16px">
+          <span><span class="legend-dot" style="background:var(--green)"></span>Disponible</span>
+          <span><span class="legend-dot" style="background:var(--red)"></span>En uso</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANEL: NUEVO ALQUILER ===== -->
+    <div id="panel-nuevo" class="panel">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Nuevo alquiler</div>
+          <div class="page-subtitle">Registra un cliente y asígnale un equipo</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><span class="icon">👤</span> Datos del cliente</div></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nombre completo *</label><input class="form-control" id="n-nombre" placeholder="Ej. Juan Pérez" autocomplete="off"></div>
+          <div class="form-group"><label class="form-label">Cédula / ID *</label><input class="form-control" id="n-cedula" placeholder="Ej. 8-888-8888"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><span class="icon">🖥️</span> Equipo y horario</div></div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">Equipo disponible *</label>
+          <select class="form-control" id="n-equipo"><option value="">— Seleccione un equipo —</option></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">⏰ Hora de entrada *</label><input type="time" class="form-control" id="n-entrada"></div>
+          <div class="form-group"><label class="form-label">⏰ Hora de salida *</label><input type="time" class="form-control" id="n-salida" onchange="calcularCosto()"></div>
+        </div>
+        <div class="cost-preview" id="cost-preview">
+          <div>
+            <div class="cost-label">Costo estimado</div>
+            <div class="cost-value" id="costo-val">$0.00</div>
+            <div class="cost-detail" id="costo-det"></div>
+          </div>
+          <div class="cost-icon">💰</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><span class="icon">🛎️</span> Servicios adicionales</div></div>
+        <div class="svc-grid">
+          <label class="svc-item">
+            <input type="checkbox" id="svc-ibn" onchange="toggleSvc('ibn',this)">
+            <div><div class="svc-label">🖨️ Impresión B/N</div><div class="svc-price">$0.10 por hoja</div></div>
+          </label>
+          <label class="svc-item">
+            <input type="checkbox" id="svc-ico" onchange="toggleSvc('ico',this)">
+            <div><div class="svc-label">🖨️ Impresión Color</div><div class="svc-price">$0.25 por hoja</div></div>
+          </label>
+          <label class="svc-item">
+            <input type="checkbox" id="svc-fot" onchange="toggleSvc('fot',this)">
+            <div><div class="svc-label">📄 Fotocopiado</div><div class="svc-price">$0.05 por copia</div></div>
+          </label>
+          <label class="svc-item">
+            <input type="checkbox" id="svc-esc" onchange="toggleSvc('esc',this)">
+            <div><div class="svc-label">📠 Escáner</div><div class="svc-price">$0.15 por página</div></div>
+          </label>
+        </div>
+        <div id="svc-extras"></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="registrarAlquiler()">✅ Registrar alquiler</button>
+        <button class="btn btn-ghost" onclick="calcularCosto()">🔢 Calcular costo</button>
+        <button class="btn btn-ghost" onclick="limpiarFormulario()">🗑️ Limpiar</button>
+      </div>
+    </div>
+
+    <!-- ===== PANEL: REGISTROS ===== -->
+    <div id="panel-registros" class="panel">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Registros</div>
+          <div class="page-subtitle">Historial completo de alquileres</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" onclick="exportarCSV()">📥 Exportar CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <div class="search-input" style="flex:1;min-width:200px;position:relative">
+            <span class="search-icon">🔍</span>
+            <input class="form-control" id="buscar" placeholder="Buscar por cliente, cédula o equipo..." oninput="renderTabla()" style="padding-left:38px">
+          </div>
+          <select class="form-control" id="filtro-estado" style="width:160px" onchange="renderTabla()">
+            <option value="">Todos los estados</option>
+            <option value="activo">En uso</option>
+            <option value="finalizado">Finalizados</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Cliente</th><th>Cédula</th><th>Equipo</th><th>Entrada</th><th>Salida</th><th>Tiempo</th><th>Servicios</th><th>Costo</th><th>Estado</th><th>Acciones</th>
+            </tr></thead>
+            <tbody id="tabla-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="no-registros" style="display:none">
+          <div class="empty-icon">📭</div>
+          <div class="empty-text">No hay registros que mostrar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANEL: FACTURA ===== -->
+    <div id="panel-factura" class="panel">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Facturación</div>
+          <div class="page-subtitle">Genera y descarga facturas · Agrega cargos adicionales antes de imprimir</div>
+        </div>
+      </div>
+
+      <!-- Paso 1: Seleccionar registro -->
+      <div class="card">
+        <div class="card-header"><div class="card-title"><span class="icon">🔎</span> Paso 1 — Seleccionar registro</div></div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+          <div class="form-group" style="flex:1;min-width:220px;margin:0">
+            <label class="form-label">Registro de alquiler</label>
+            <select class="form-control" id="sel-factura" onchange="onSelectFactura()"><option value="">— Seleccione —</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="generarFactura()">🧾 Generar factura</button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Cargos adicionales (aparece al seleccionar) -->
+      <div id="extras-panel" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon">➕</span> Paso 2 — Cargos adicionales
+              <span class="extra-section-tag">Opcional</span>
+            </div>
+            <span style="font-size:12px;color:var(--text2)">Se suman al total de la factura</span>
+          </div>
+
+          <!-- Tiempo extra -->
+          <div style="margin-bottom:18px">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:10px">⏱️ Tiempo adicional de equipo</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Minutos extra</label>
+                <input type="number" class="form-control" id="extra-mins" min="0" value="0" placeholder="0" oninput="recalcularPreview()">
+              </div>
+              <div style="font-size:13px;color:var(--text2);padding-top:22px">
+                × $<span id="tarifa-label">1.50</span>/hora =
+                <strong style="color:var(--green)" id="extra-mins-cost">$0.00</strong>
+              </div>
+              <div style="padding-top:22px;font-size:12px;color:var(--text3)" id="extra-mins-label">0 min adicionales</div>
+            </div>
+          </div>
+
+          <!-- Servicios adicionales -->
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:10px">🛎️ Servicios adicionales</div>
+            <div id="extras-list"></div>
+            <button class="add-extra-btn" onclick="agregarExtra()">
+              ＋ Agregar servicio o cargo
+            </button>
+          </div>
+
+          <!-- Preview total -->
+          <div style="margin-top:18px;background:linear-gradient(135deg,rgba(59,130,246,0.10),rgba(6,182,212,0.06));border:1px solid rgba(59,130,246,0.2);border-radius:var(--r2);padding:16px 20px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);margin-bottom:4px">Total con cargos adicionales</div>
+              <div style="font-size:11px;color:var(--text2)" id="preview-breakdown">Base: $0.00 + Extras: $0.00</div>
+            </div>
+            <div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:white" id="preview-total">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Factura generada -->
+      <div id="factura-output" style="display:none">
+        <div class="invoice-shell">
+          <div class="invoice-header">
+            <div class="inv-brand">
+              <div class="inv-brand-name">EMPRESA XYZ</div>
+              <div class="inv-brand-sub">Servicios Tecnológicos — Panamá</div>
+            </div>
+            <div class="inv-number">
+              <div class="inv-num-label">Factura N°</div>
+              <div class="inv-num-val" id="inv-num">#000001</div>
+            </div>
+          </div>
+          <div class="invoice-body">
+            <div class="invoice-grid">
+              <div>
+                <div class="inv-section-title">Datos del cliente</div>
+                <div class="inv-row"><span>Nombre</span><strong id="inv-cliente">—</strong></div>
+                <div class="inv-row"><span>Cédula</span><strong id="inv-cedula">—</strong></div>
+                <div class="inv-row"><span>Fecha</span><strong id="inv-fecha">—</strong></div>
+              </div>
+              <div>
+                <div class="inv-section-title">Detalle del servicio</div>
+                <div class="inv-row"><span>Equipo</span><strong id="inv-equipo">—</strong></div>
+                <div class="inv-row"><span>IP</span><strong id="inv-ip" class="td-mono">—</strong></div>
+                <div class="inv-row"><span>Entrada</span><strong id="inv-entrada">—</strong></div>
+                <div class="inv-row"><span>Salida</span><strong id="inv-salida">—</strong></div>
+                <div class="inv-row"><span>Tiempo</span><strong id="inv-tiempo">—</strong></div>
+              </div>
+            </div>
+            <div class="inv-section-title">Desglose de costos</div>
+            <table class="inv-table">
+              <thead><tr><th>Concepto</th><th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+              <tbody id="inv-items"></tbody>
+            </table>
+            <div id="inv-extras-section" style="display:none">
+              <hr class="inv-extras-divider">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#d97706;margin-bottom:8px;display:flex;align-items:center;gap:6px;font-weight:600">
+                <span>⚡</span> Cargos adicionales al momento de facturar
+              </div>
+              <table class="inv-table">
+                <thead><tr><th>Concepto</th><th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+                <tbody id="inv-extras-items"></tbody>
+              </table>
+            </div>
+            <div class="inv-total-row">
+              <div class="inv-total-label">Total a pagar</div>
+              <div class="inv-total-val" id="inv-total">$0.00</div>
+            </div>
+          </div>
+          <div class="inv-footer">Gracias por preferir Empresa XYZ · Conserve esta factura · Válida como comprobante de pago</div>
+        </div>
+        <div class="btn-group no-print">
+          <button class="btn btn-success" onclick="window.print()">🖨️ Imprimir</button>
+          <button class="btn btn-ghost" onclick="descargarFactura()">📥 Descargar .txt</button>
+          <button class="btn btn-amber" onclick="guardarCargosEnRegistro()" id="btn-guardar-cargos" style="display:none">💾 Guardar cargos en registro</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const TARIFA = 1.50;
+const SVCS = {
+  ibn: { nombre:'Impresión B/N',   precio:0.10, u:'hoja' },
+  ico: { nombre:'Impresión Color', precio:0.25, u:'hoja' },
+  fot: { nombre:'Fotocopiado',     precio:0.05, u:'copia' },
+  esc: { nombre:'Escáner',         precio:0.15, u:'página' }
+};
+const EQUIPOS = [
+  {id:1,  nombre:'Laptop 1',      tipo:'laptop',    ip:'192.168.1.101'},
+  {id:2,  nombre:'Laptop 2',      tipo:'laptop',    ip:'192.168.1.102'},
+  {id:3,  nombre:'Laptop 3',      tipo:'laptop',    ip:'192.168.1.103'},
+  {id:4,  nombre:'PC Desktop 1',  tipo:'pc',        ip:'192.168.1.104'},
+  {id:5,  nombre:'PC Desktop 2',  tipo:'pc',        ip:'192.168.1.105'},
+  {id:6,  nombre:'PC Desktop 3',  tipo:'pc',        ip:'192.168.1.106'},
+  {id:7,  nombre:'PC Desktop 4',  tipo:'pc',        ip:'192.168.1.107'},
+  {id:8,  nombre:'PC Desktop 5',  tipo:'pc',        ip:'192.168.1.108'},
+  {id:9,  nombre:'PC Desktop 6',  tipo:'pc',        ip:'192.168.1.109'},
+  {id:10, nombre:'PC Desktop 7',  tipo:'pc',        ip:'192.168.1.110'},
+  {id:11, nombre:'Multifuncional',tipo:'impresora', ip:'192.168.1.200'}
+];
+
+let registros = (() => { try { return JSON.parse(localStorage.getItem('xyz_v4')||'[]'); } catch { return []; } })();
+let nextId = registros.length ? Math.max(...registros.map(r=>r.id))+1 : 1;
+let editId = null;
+
+function save() { try { localStorage.setItem('xyz_v4', JSON.stringify(registros)); } catch{} }
+
+function estado() {
+  const e = {};
+  EQUIPOS.forEach(eq => e[eq.id] = {libre:true, cliente:null});
+  registros.filter(r=>r.activo).forEach(r => e[r.equipoId] = {libre:false, cliente:r.cliente});
+  return e;
+}
+
+function icono(tipo) { return tipo==='laptop'?'💻':tipo==='impresora'?'🖨️':'🖥️'; }
+
+function fmtMin(mins) { return `${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`; }
+function diffMin(a,b) { const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number); return (h2*60+m2)-(h1*60+m1); }
+
+/* ---- AUTO-EXPIRE TIMER ENGINE ---- */
+let timerInterval = null;
+let notifiedIds = new Set();
+
+function horaAMs(horaStr) {
+  // Convert "HH:MM" to today's timestamp in ms
+  const [h, m] = horaStr.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d.getTime();
+}
+
+function tiempoRestanteMs(r) {
+  const salidaMs = horaAMs(r.salida);
+  return salidaMs - Date.now();
+}
+
+function startTimerEngine() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    let hayActivos = false;
+    registros.forEach(r => {
+      if (!r.activo) return;
+      hayActivos = true;
+      const restMs = tiempoRestanteMs(r);
+      // Auto-cerrar si venció
+      if (restMs <= 0 && !notifiedIds.has(r.id)) {
+        notifiedIds.add(r.id);
+        r.activo = false;
+        save();
+        mostrarAlertaVencido(r);
+        renderEquipos();
+        renderSelectEq();
+        renderTabla();
+        renderSelectFact();
+      }
+      // Alerta 5 min antes
+      if (restMs > 0 && restMs <= 5*60*1000 && !notifiedIds.has('warn-'+r.id)) {
+        notifiedIds.add('warn-'+r.id);
+        toast(`⚠️ ${r.equipo} (${r.cliente}) vence en menos de 5 minutos`, 'error');
+      }
+    });
+    // Refresh equipo grid si hay activos
+    if (hayActivos) renderEquiposTimer();
+  }, 1000);
+}
+
+function fmtCountdown(ms) {
+  if (ms <= 0) return 'VENCIDO';
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function timerClass(ms) {
+  if (ms <= 0) return 'done';
+  if (ms <= 5*60*1000) return 'crit';
+  if (ms <= 15*60*1000) return 'warn';
+  return 'ok';
+}
+
+function renderEquiposTimer() {
+  // Only update timer badges without full re-render
+  const e = estado();
+  registros.filter(r => r.activo).forEach(r => {
+    const el = document.getElementById('timer-'+r.equipoId);
+    if (!el) return;
+    const ms = tiempoRestanteMs(r);
+    el.textContent = fmtCountdown(ms);
+    el.className = 'eq-timer ' + timerClass(ms);
+  });
+}
+
+function mostrarAlertaVencido(r) {
+  const div = document.createElement('div');
+  div.className = 'alert-expired';
+  div.innerHTML = `<div class="alert-expired-box">
+    <div class="alert-expired-icon">⏰</div>
+    <div class="alert-expired-title">¡Tiempo vencido!</div>
+    <div class="alert-expired-sub">El tiempo de alquiler de <strong style="color:var(--text)">${r.equipo}</strong> para el cliente <strong style="color:var(--text)">${r.cliente}</strong> ha finalizado.<br>El equipo ha sido liberado automáticamente.</div>
+    <button class="btn btn-primary" onclick="this.closest('.alert-expired').remove()">✅ Entendido</button>
+  </div>`;
+  document.body.appendChild(div);
+}
+
+/* ---- RENDER EQUIPOS ---- */
+function renderEquipos() {
+  const e = estado();
+  const libres = Object.values(e).filter(x=>x.libre).length;
+  document.getElementById('m-libres').textContent = libres;
+  document.getElementById('m-libres-sub').textContent = libres===11?'Todos disponibles':`${libres} de 11 disponibles`;
+  document.getElementById('m-ocupados').textContent = 11-libres;
+  document.getElementById('m-ocupados-sub').textContent = (11-libres)===0?'Sin equipos activos':`${11-libres} en uso ahora`;
+  const total = registros.reduce((s,r)=>s+parseFloat(r.costo||0),0);
+  document.getElementById('m-ingresos').textContent = '$'+total.toFixed(2);
+  document.getElementById('m-regs-sub').textContent = `${registros.length} registro${registros.length!==1?'s':''}`;
+  document.getElementById('badge-libres').textContent = libres;
+  document.getElementById('badge-regs').textContent = registros.length;
+
+  const grid = document.getElementById('equipo-grid');
+  grid.innerHTML = EQUIPOS.map(eq => {
+    const est = e[eq.id];
+    const cls = est.libre ? 'libre' : 'ocupado';
+    let badge = '';
+    if (est.libre) {
+      badge = '<span class="badge badge-libre">Disponible</span>';
+    } else {
+      const reg = registros.find(r => r.activo && r.equipoId === eq.id);
+      const ms = reg ? tiempoRestanteMs(reg) : 0;
+      const tc = timerClass(ms);
+      badge = `<span class="badge badge-ocupado">En uso</span>
+        <span class="badge-cliente">${est.cliente}</span>
+        <span class="eq-timer ${tc}" id="timer-${eq.id}">${fmtCountdown(ms)}</span>`;
+    }
+    return `<div class="equipo-card ${cls}">
+      <span class="eq-icon">${icono(eq.tipo)}</span>
+      <div class="eq-name">${eq.nombre}</div>
+      <div class="eq-ip">${eq.ip}</div>
+      ${badge}
+    </div>`;
+  }).join('');
+}
+
+/* ---- RENDER SELECT EQUIPOS ---- */
+function renderSelectEq() {
+  const e = estado();
+  const sel = document.getElementById('n-equipo');
+  const val = sel.value;
+  sel.innerHTML = '<option value="">— Seleccione un equipo libre —</option>' +
+    EQUIPOS.filter(eq=>e[eq.id].libre).map(eq=>
+      `<option value="${eq.id}">${icono(eq.tipo)} ${eq.nombre} · ${eq.ip}</option>`
+    ).join('');
+  if (val) sel.value = val;
+}
+
+/* ---- CALCULAR COSTO ---- */
+function calcularCosto() {
+  const ent = document.getElementById('n-entrada').value;
+  const sal = document.getElementById('n-salida').value;
+  const preview = document.getElementById('cost-preview');
+  if (!ent || !sal) { preview.style.display='none'; return 0; }
+  const mins = diffMin(ent,sal);
+  if (mins <= 0) { preview.style.display='none'; return 0; }
+  const horas = mins/60;
+  let base = horas*TARIFA, svcsTotal = 0;
+  const detalles = [`Equipo: ${horas.toFixed(2)}h × $${TARIFA} = $${base.toFixed(2)}`];
+  Object.keys(SVCS).forEach(k => {
+    const chk = document.getElementById('svc-'+k);
+    if (chk?.checked) {
+      const qty = parseInt(document.getElementById('qty-'+k)?.value||0);
+      if (qty>0) { const sub=qty*SVCS[k].precio; svcsTotal+=sub; detalles.push(`${SVCS[k].nombre}: ${qty}×$${SVCS[k].precio.toFixed(2)}=$${sub.toFixed(2)}`); }
+    }
+  });
+  const total = base+svcsTotal;
+  document.getElementById('costo-val').textContent = '$'+total.toFixed(2);
+  document.getElementById('costo-det').textContent = detalles.join(' · ');
+  preview.style.display = 'flex';
+  return total;
+}
+
+/* ---- TOGGLE SVC ---- */
+function toggleSvc(k, chk) {
+  const cont = document.getElementById('svc-extras');
+  const divId = 'row-'+k;
+  if (chk.checked) {
+    if (!document.getElementById(divId)) {
+      const d = document.createElement('div');
+      d.id = divId; d.className = 'svc-qty-row';
+      d.innerHTML = `<label>${SVCS[k].nombre}</label>
+        <input type="number" id="qty-${k}" min="0" value="1" oninput="calcularCosto()">
+        <span style="color:var(--text2);font-size:12px">${SVCS[k].u}(s)</span>`;
+      cont.appendChild(d);
+    }
+  } else {
+    document.getElementById(divId)?.remove();
+  }
+  calcularCosto();
+}
+
+/* ---- REGISTRAR ---- */
+function registrarAlquiler() {
+  const nombre = document.getElementById('n-nombre').value.trim();
+  const cedula = document.getElementById('n-cedula').value.trim();
+  const eqId   = parseInt(document.getElementById('n-equipo').value);
+  const ent    = document.getElementById('n-entrada').value;
+  const sal    = document.getElementById('n-salida').value;
+  if (!nombre) { toast('Ingrese el nombre del cliente.','error'); return; }
+  if (!cedula) { toast('Ingrese la cédula.','error'); return; }
+  if (!eqId)   { toast('Seleccione un equipo.','error'); return; }
+  if (!ent||!sal){ toast('Ingrese hora de entrada y salida.','error'); return; }
+  const mins = diffMin(ent,sal);
+  if (mins<=0) { toast('La hora de salida debe ser posterior a la entrada.','error'); return; }
+  const total = calcularCosto();
+  const eq = EQUIPOS.find(e=>e.id===eqId);
+  const servicios = [];
+  Object.keys(SVCS).forEach(k => {
+    const chk = document.getElementById('svc-'+k);
+    if (chk?.checked) {
+      const qty = parseInt(document.getElementById('qty-'+k)?.value||0);
+      if (qty>0) servicios.push({...SVCS[k], cantidad:qty, subtotal:(qty*SVCS[k].precio).toFixed(2)});
+    }
+  });
+  const reg = {
+    id:nextId++, cliente:nombre, cedula,
+    equipoId:eqId, equipo:eq.nombre, ip:eq.ip,
+    entrada:ent, salida:sal, tiempo:fmtMin(mins),
+    costo:total.toFixed(2), servicios, activo:true,
+    fecha:new Date().toLocaleDateString('es-PA'),
+    horaReg:new Date().toLocaleTimeString('es-PA',{hour:'2-digit',minute:'2-digit'})
+  };
+  registros.push(reg);
+  save();
+  renderEquipos(); renderSelectEq(); renderTabla(); renderSelectFact();
+  limpiarFormulario();
+  toast(`✅ Alquiler registrado — ${eq.nombre} · $${reg.costo}`,'success');
+}
+
+/* ---- LIMPIAR ---- */
+function limpiarFormulario() {
+  ['n-nombre','n-cedula','n-entrada','n-salida'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('n-equipo').value='';
+  Object.keys(SVCS).forEach(k=>{ const c=document.getElementById('svc-'+k); if(c)c.checked=false; document.getElementById('row-'+k)?.remove(); });
+  document.getElementById('cost-preview').style.display='none';
+}
+
+/* ---- TABLA ---- */
+function renderTabla() {
+  const filtro = document.getElementById('buscar').value.toLowerCase();
+  const filtroEst = document.getElementById('filtro-estado').value;
+  const lista = [...registros].reverse().filter(r => {
+    const ok = r.cliente.toLowerCase().includes(filtro)||r.cedula.includes(filtro)||r.equipo.toLowerCase().includes(filtro);
+    const est = !filtroEst||(filtroEst==='activo'?r.activo:!r.activo);
+    return ok && est;
+  });
+  const tbody = document.getElementById('tabla-body');
+  const noReg = document.getElementById('no-registros');
+  if (!lista.length) { tbody.innerHTML=''; noReg.style.display='block'; return; }
+  noReg.style.display='none';
+  tbody.innerHTML = lista.map(r=>{
+    const eq = EQUIPOS.find(e=>e.id===r.equipoId);
+    const svcStr = r.servicios?.length ? r.servicios.map(s=>`${s.nombre} (${s.cantidad})`).join(', ') : '—';
+    const estadoBadge = r.activo ? '<span class="status-live">En uso</span>' : '<span class="status-done">Finalizado</span>';
+    return `<tr>
+      <td><strong style="color:var(--accent2);font-family:monospace">#${String(r.id).padStart(4,'0')}</strong><br><span style="font-size:10px;color:var(--text3)">${r.fecha}</span></td>
+      <td><strong>${r.cliente}</strong></td>
+      <td class="td-mono">${r.cedula}</td>
+      <td>${icono(eq?.tipo||'pc')} ${r.equipo}</td>
+      <td>${r.entrada}</td><td>${r.salida}</td>
+      <td style="font-family:monospace">${r.tiempo}</td>
+      <td style="font-size:11px;max-width:130px;color:var(--text2)">${svcStr}</td>
+      <td><strong style="color:var(--green);font-family:'Syne',sans-serif">$${r.costo}</strong></td>
+      <td>${estadoBadge}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="abrirModal(${r.id})" title="Editar">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarReg(${r.id})" title="Eliminar">🗑️</button>
+          ${r.activo?`<button class="btn btn-success btn-sm" onclick="cerrarSesion(${r.id})" title="Cerrar sesión">✔️</button>`:''}
+          <button class="btn btn-ghost btn-sm" onclick="irFactura(${r.id})" title="Ver factura">🧾</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---- ACCIONES TABLA ---- */
+function eliminarReg(id) {
+  if (!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
+  registros = registros.filter(r=>r.id!==id);
+  save(); renderEquipos(); renderSelectEq(); renderTabla(); renderSelectFact();
+  toast('Registro eliminado.','info');
+}
+function cerrarSesion(id) {
+  const r = registros.find(x=>x.id===id);
+  if (r) { r.activo=false; save(); renderEquipos(); renderSelectEq(); renderTabla(); renderSelectFact(); toast(`${r.equipo} liberado correctamente.`,'success'); }
+}
+function abrirModal(id) {
+  editId=id;
+  const r=registros.find(x=>x.id===id); if(!r)return;
+  document.getElementById('edit-nombre').value=r.cliente;
+  document.getElementById('edit-cedula').value=r.cedula;
+  document.getElementById('edit-entrada').value=r.entrada;
+  document.getElementById('edit-salida').value=r.salida;
+  document.getElementById('modal-editar').classList.add('open');
+}
+function cerrarModal() { document.getElementById('modal-editar').classList.remove('open'); editId=null; }
+function guardarEdicion() {
+  const r=registros.find(x=>x.id===editId); if(!r)return;
+  r.cliente=document.getElementById('edit-nombre').value.trim()||r.cliente;
+  r.cedula=document.getElementById('edit-cedula').value.trim()||r.cedula;
+  r.entrada=document.getElementById('edit-entrada').value||r.entrada;
+  r.salida=document.getElementById('edit-salida').value||r.salida;
+  const mins=diffMin(r.entrada,r.salida);
+  if(mins>0){ r.tiempo=fmtMin(mins); const svcsT=(r.servicios||[]).reduce((a,s)=>a+parseFloat(s.subtotal||0),0); r.costo=((mins/60)*TARIFA+svcsT).toFixed(2); }
+  save(); cerrarModal(); renderTabla(); renderSelectFact();
+  toast('Registro actualizado.','success');
+}
+function irFactura(id) {
+  showTab('factura', document.getElementById('nav-factura'));
+  document.getElementById('sel-factura').value=id;
+  generarFactura();
+}
+
+/* ---- FACTURA ---- */
+let extrasCount = 0;
+const EXTRAS_PREDEFINIDOS = [
+  { label:'🖨️ Impresión B/N',   precio:0.10, u:'hoja' },
+  { label:'🖨️ Impresión Color', precio:0.25, u:'hoja' },
+  { label:'📄 Fotocopiado',     precio:0.05, u:'copia' },
+  { label:'📠 Escáner',         precio:0.15, u:'página' },
+  { label:'💻 Tiempo adicional equipo', precio:1.50, u:'hora' },
+  { label:'🔌 Carga de dispositivo', precio:0.50, u:'sesión' },
+  { label:'📦 Servicio personalizado', precio:0, u:'unidad' },
+];
+
+function renderSelectFact() {
+  const sel=document.getElementById('sel-factura');
+  sel.innerHTML='<option value="">— Seleccione un registro —</option>'+
+    [...registros].reverse().map(r=>
+      `<option value="${r.id}">#${String(r.id).padStart(4,'0')} — ${r.cliente} | ${r.equipo} | $${r.costo}</option>`
+    ).join('');
+}
+
+function onSelectFactura() {
+  const id = parseInt(document.getElementById('sel-factura').value);
+  if (!id) { document.getElementById('extras-panel').style.display='none'; document.getElementById('factura-output').style.display='none'; return; }
+  document.getElementById('extras-panel').style.display='block';
+  document.getElementById('factura-output').style.display='none';
+  document.getElementById('extra-mins').value = '0';
+  document.getElementById('extras-list').innerHTML = '';
+  extrasCount = 0;
+  recalcularPreview();
+}
+
+function agregarExtra() {
+  const list = document.getElementById('extras-list');
+  const id = 'ex-' + (++extrasCount);
+  const opts = EXTRAS_PREDEFINIDOS.map((e,i)=>`<option value="${i}" data-precio="${e.precio}" data-u="${e.u}">${e.label}</option>`).join('');
+  const div = document.createElement('div');
+  div.className = 'extra-charge-row'; div.id = id;
+  div.innerHTML = `
+    <select class="form-control" onchange="onExtraChange('${id}',this)">
+      <option value="">— Seleccione servicio —</option>
+      ${opts}
+      <option value="custom">✏️ Personalizado...</option>
+    </select>
+    <input type="number" class="form-control" id="${id}-qty" min="1" value="1" placeholder="Cant." oninput="recalcularPreview()" style="width:80px">
+    <input type="number" class="form-control" id="${id}-precio" min="0" step="0.01" value="0.00" placeholder="$" oninput="recalcularPreview()" style="width:90px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <span class="charge-subtotal" id="${id}-sub">$0.00</span>
+      <button onclick="document.getElementById('${id}').remove();recalcularPreview()" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--red);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center">✕</button>
+    </div>`;
+  list.appendChild(div);
+  recalcularPreview();
+}
+
+function onExtraChange(rowId, sel) {
+  const idx = parseInt(sel.value);
+  if (isNaN(idx)) return;
+  const e = EXTRAS_PREDEFINIDOS[idx];
+  if (e) document.getElementById(rowId+'-precio').value = e.precio.toFixed(2);
+  recalcularPreview();
+}
+
+function recalcularPreview() {
+  // Tiempo extra
+  const minsExtra = parseInt(document.getElementById('extra-mins')?.value||0)||0;
+  const costoMinsExtra = (minsExtra/60)*TARIFA;
+  document.getElementById('extra-mins-cost').textContent = '$'+costoMinsExtra.toFixed(2);
+  document.getElementById('extra-mins-label').textContent = minsExtra>0?`${minsExtra} min = ${(minsExtra/60).toFixed(2)}h`:'Sin tiempo extra';
+
+  // Servicios extras
+  let extrasTotal = 0;
+  document.querySelectorAll('.extra-charge-row').forEach(row => {
+    const qty = parseFloat(row.querySelector('[id$="-qty"]')?.value||0)||0;
+    const precio = parseFloat(row.querySelector('[id$="-precio"]')?.value||0)||0;
+    const sub = qty*precio;
+    extrasTotal += sub;
+    const subEl = row.querySelector('[id$="-sub"]');
+    if (subEl) subEl.textContent = '$'+sub.toFixed(2);
+  });
+
+  // Base del registro seleccionado
+  const id = parseInt(document.getElementById('sel-factura').value);
+  const r = registros.find(x=>x.id===id);
+  const base = r ? parseFloat(r.costo) : 0;
+  const grandTotal = base + costoMinsExtra + extrasTotal;
+
+  document.getElementById('preview-breakdown').textContent = `Base: $${base.toFixed(2)} · Tiempo extra: $${costoMinsExtra.toFixed(2)} · Servicios: $${extrasTotal.toFixed(2)}`;
+  document.getElementById('preview-total').textContent = '$'+grandTotal.toFixed(2);
+}
+
+function generarFactura() {
+  const id=parseInt(document.getElementById('sel-factura').value);
+  const r=registros.find(x=>x.id===id);
+  if(!r){toast('Seleccione un registro válido.','error');return;}
+
+  document.getElementById('inv-num').textContent='#'+String(r.id).padStart(6,'0');
+  document.getElementById('inv-cliente').textContent=r.cliente;
+  document.getElementById('inv-cedula').textContent=r.cedula;
+  document.getElementById('inv-fecha').textContent=r.fecha+' '+r.horaReg;
+  document.getElementById('inv-equipo').textContent=r.equipo;
+  document.getElementById('inv-ip').textContent=r.ip||'—';
+  document.getElementById('inv-entrada').textContent=r.entrada;
+  document.getElementById('inv-salida').textContent=r.salida;
+  document.getElementById('inv-tiempo').textContent=r.tiempo+' horas';
+
+  // Filas base
+  const mins=diffMin(r.entrada,r.salida);
+  const baseEq=((mins/60)*TARIFA).toFixed(2);
+  let rows=`<tr><td><strong>Alquiler de equipo</strong><br><span style="font-size:11px;color:var(--text2)">${r.equipo}</span></td><td>${(mins/60).toFixed(2)} h</td><td>$${TARIFA.toFixed(2)}/h</td><td><strong>$${baseEq}</strong></td></tr>`;
+  (r.servicios||[]).forEach(s=>{
+    rows+=`<tr><td>${s.nombre}</td><td>${s.cantidad} ${s.u||'und'}(s)</td><td>$${parseFloat(s.precio).toFixed(2)}</td><td><strong>$${s.subtotal}</strong></td></tr>`;
+  });
+  document.getElementById('inv-items').innerHTML=rows;
+
+  // Cargos adicionales
+  const minsExtra = parseInt(document.getElementById('extra-mins')?.value||0)||0;
+  const costoMinsExtra = (minsExtra/60)*TARIFA;
+  let extrasRows = '';
+  let extrasTotal = 0;
+
+  if (minsExtra > 0) {
+    extrasRows += `<tr><td><strong>⏱️ Tiempo adicional</strong></td><td>${minsExtra} min</td><td>$${TARIFA.toFixed(2)}/h</td><td><strong>$${costoMinsExtra.toFixed(2)}</strong></td></tr>`;
+    extrasTotal += costoMinsExtra;
+  }
+
+  const extraItems = [];
+  document.querySelectorAll('.extra-charge-row').forEach(row => {
+    const selEl = row.querySelector('select');
+    const qty = parseFloat(row.querySelector('[id$="-qty"]')?.value||0)||0;
+    const precio = parseFloat(row.querySelector('[id$="-precio"]')?.value||0)||0;
+    const idx = parseInt(selEl?.value);
+    const label = !isNaN(idx) && EXTRAS_PREDEFINIDOS[idx] ? EXTRAS_PREDEFINIDOS[idx].label : (selEl?.options[selEl?.selectedIndex]?.text||'Servicio adicional');
+    const u = !isNaN(idx) && EXTRAS_PREDEFINIDOS[idx] ? EXTRAS_PREDEFINIDOS[idx].u : 'und';
+    if (qty > 0 && precio > 0) {
+      const sub = qty*precio;
+      extrasTotal += sub;
+      extrasRows += `<tr><td>${label}</td><td>${qty} ${u}(s)</td><td>$${precio.toFixed(2)}</td><td><strong>$${sub.toFixed(2)}</strong></td></tr>`;
+      extraItems.push({nombre:label, cantidad:qty, precio, subtotal:sub.toFixed(2), u});
+    }
+  });
+
+  const hasExtras = extrasRows.length > 0;
+  const extrasSection = document.getElementById('inv-extras-section');
+  extrasSection.style.display = hasExtras ? 'block' : 'none';
+  if (hasExtras) document.getElementById('inv-extras-items').innerHTML = extrasRows;
+
+  const grandTotal = parseFloat(r.costo) + extrasTotal;
+  document.getElementById('inv-total').textContent = '$'+grandTotal.toFixed(2);
+
+  // Mostrar botón guardar si hay extras
+  const btnGuardar = document.getElementById('btn-guardar-cargos');
+  if (hasExtras || minsExtra > 0) {
+    btnGuardar.style.display='inline-flex';
+    btnGuardar.dataset.id = r.id;
+    btnGuardar.dataset.total = grandTotal.toFixed(2);
+    btnGuardar.dataset.extras = JSON.stringify(extraItems);
+    btnGuardar.dataset.minsExtra = minsExtra;
+  } else {
+    btnGuardar.style.display='none';
+  }
+
+  document.getElementById('factura-output').style.display='block';
+  document.getElementById('factura-output').scrollIntoView({behavior:'smooth'});
+}
+
+function guardarCargosEnRegistro() {
+  const btn = document.getElementById('btn-guardar-cargos');
+  const id = parseInt(btn.dataset.id);
+  const r = registros.find(x=>x.id===id); if(!r)return;
+  const extras = JSON.parse(btn.dataset.extras||'[]');
+  const minsExtra = parseInt(btn.dataset.minsExtra||0);
+  if (minsExtra > 0) {
+    r.servicios = r.servicios||[];
+    r.servicios.push({ nombre:'Tiempo adicional', cantidad:minsExtra+' min', precio:TARIFA, subtotal:((minsExtra/60)*TARIFA).toFixed(2), u:'hora' });
+  }
+  extras.forEach(e => { r.servicios = r.servicios||[]; r.servicios.push(e); });
+  r.costo = btn.dataset.total;
+  save(); renderTabla(); renderSelectFact(); renderEquipos();
+  btn.style.display='none';
+  toast('✅ Cargos guardados en el registro correctamente.','success');
+}
+
+function descargarFactura() {
+  const id=parseInt(document.getElementById('sel-factura').value);
+  const r=registros.find(x=>x.id===id); if(!r)return;
+  const total=document.getElementById('inv-total').textContent;
+  const extras=document.getElementById('inv-extras-section').style.display!=='none'
+    ?'\nCARGOS ADICIONALES:\n'+document.getElementById('inv-extras-items').innerText:''
+  const txt=`EMPRESA XYZ — FACTURA #${String(r.id).padStart(6,'0')}\n${'='.repeat(48)}\nCliente: ${r.cliente}\nCédula:  ${r.cedula}\nFecha:   ${r.fecha}\n${'─'.repeat(48)}\nEquipo:  ${r.equipo} (${r.ip})\nEntrada: ${r.entrada}   Salida: ${r.salida}\nTiempo:  ${r.tiempo} horas\n${'─'.repeat(48)}\nCOSTOS BASE:\nAlquiler: $${((diffMin(r.entrada,r.salida)/60)*TARIFA).toFixed(2)}\n${(r.servicios||[]).map(s=>`${s.nombre}: ${s.cantidad} × $${s.precio} = $${s.subtotal}`).join('\n')}${extras}\n${'='.repeat(48)}\nTOTAL: ${total}\n${'='.repeat(48)}\nGracias por preferir Empresa XYZ`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=`factura_${r.id}.txt`;a.click();
+}
+
+/* ---- CSV ---- */
+function exportarCSV() {
+  const rows=registros.map(r=>`${r.id},"${r.cliente}","${r.cedula}","${r.equipo}",${r.entrada},${r.salida},${r.tiempo},${r.costo},${r.fecha},${r.activo?'En uso':'Finalizado'}`);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['ID,Cliente,Cédula,Equipo,Entrada,Salida,Tiempo,Costo,Fecha,Estado\n'+rows.join('\n')],{type:'text/csv'}));a.download='registros_xyz.csv';a.click();
+}
+
+/* ---- TOAST ---- */
+function toast(msg, tipo='success') {
+  const c=document.getElementById('toast-container');
+  const el=document.createElement('div');
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  el.className=`toast ${tipo}`;
+  el.innerHTML=`<span>${icons[tipo]||'💬'}</span><span>${msg}</span>`;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.animation='toastOut 0.4s forwards';setTimeout(()=>el.remove(),400);},3500);
+}
+
+/* ---- TABS ---- */
+function showTab(id, navEl) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='equipos') renderEquipos();
+  if(id==='nuevo') renderSelectEq();
+  if(id==='registros') renderTabla();
+  if(id==='factura') renderSelectFact();
+}
+
+/* ---- MODAL CLICK OUTSIDE ---- */
+document.getElementById('modal-editar').addEventListener('click',function(e){if(e.target===this)cerrarModal();});
+
+/* ---- RELOJ ---- */
+function tick(){
+  const n=new Date();
+  document.getElementById('reloj-hora').textContent=n.toLocaleTimeString('es-PA');
+  document.getElementById('reloj-fecha').textContent=n.toLocaleDateString('es-PA',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+setInterval(tick,1000); tick();
+
+/* ---- INIT ---- */
+renderEquipos(); renderTabla(); renderSelectFact();
+startTimerEngine();
+</script>
+</body>
+</html>
