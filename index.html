@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empresa XYZ — Sistema de Alquiler</title>
+<style>
+  :root {
+    --blue: #1a56db;
+    --blue-light: #e8f0fe;
+    --blue-dark: #1e3a8a;
+    --teal: #0d9488;
+    --teal-light: #e0f2f1;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --gray: #6b7280;
+    --gray-light: #f9fafb;
+    --gray-border: #e5e7eb;
+    --white: #ffffff;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; color: var(--text); min-height: 100vh; }
+  
+  /* NAVBAR */
+  .navbar { background: var(--blue-dark); color: white; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 100; }
+  .navbar-brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .brand-logo { width: 36px; height: 36px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+  .navbar-time { font-size: 13px; color: #93c5fd; }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: white; border-radius: var(--radius-lg); padding: 6px; box-shadow: var(--shadow); margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn { flex: 1; min-width: 120px; padding: 10px 16px; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; background: transparent; color: var(--text-muted); }
+  .tab-btn.active { background: var(--blue); color: white; box-shadow: var(--shadow); }
+  .tab-btn:hover:not(.active) { background: var(--gray-light); color: var(--text); }
+  .tab-btn .tab-icon { margin-right: 6px; }
+
+  /* CARDS */
+  .card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  .card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media(max-width: 700px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; } }
+  @media(max-width: 480px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  /* FORM */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 5px; }
+  .form-control { width: 100%; padding: 9px 12px; border: 1.5px solid var(--gray-border); border-radius: var(--radius); font-size: 14px; color: var(--text); background: white; transition: border-color 0.15s; }
+  .form-control:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,86,219,0.12); }
+  select.form-control { cursor: pointer; }
+
+  /* BUTTONS */
+  .btn { padding: 9px 18px; border-radius: var(--radius); border: none; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-warning { background: var(--amber); color: white; }
+  .btn-warning:hover { background: #b45309; }
+  .btn-outline { background: white; color: var(--text); border: 1.5px solid var(--gray-border); }
+  .btn-outline:hover { background: var(--gray-light); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* METRIC CARDS */
+  .metric-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 16px; text-align: center; border-top: 3px solid transparent; }
+  .metric-card.blue { border-color: var(--blue); }
+  .metric-card.green { border-color: var(--green); }
+  .metric-card.red { border-color: var(--red); }
+  .metric-card.amber { border-color: var(--amber); }
+  .metric-val { font-size: 32px; font-weight: 700; line-height: 1; }
+  .metric-lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* EQUIPMENT GRID */
+  .equipo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .equipo-card { border-radius: var(--radius); padding: 12px 8px; text-align: center; border: 1.5px solid var(--gray-border); background: white; transition: all 0.15s; cursor: default; }
+  .equipo-card.libre { border-color: var(--green); background: var(--green-light); }
+  .equipo-card.ocupado { border-color: var(--red); background: var(--red-light); }
+  .equipo-icon { font-size: 26px; margin-bottom: 6px; }
+  .equipo-nombre { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .equipo-ip { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; font-family: monospace; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge-libre { background: var(--green); color: white; }
+  .badge-ocupado { background: var(--red); color: white; }
+  .badge-cliente { background: var(--blue-light); color: var(--blue-dark); font-size: 9px; margin-top: 3px; display: block; word-break: break-word; }
+
+  /* SERVICIOS */
+  .svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .svc-item { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--gray-border); border-radius: var(--radius); padding: 10px 12px; transition: border-color 0.15s; }
+  .svc-item:has(input:checked) { border-color: var(--blue); background: var(--blue-light); }
+  .svc-item label { font-size: 13px; cursor: pointer; flex: 1; }
+  .svc-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
+  .svc-qty { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-left: 26px; font-size: 12px; }
+  .svc-qty input { width: 60px; padding: 4px 8px; border: 1.5px solid var(--gray-border); border-radius: 6px; font-size: 13px; }
+
+  /* TABLA */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--gray-border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: var(--gray-light); padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--gray-border); white-space: nowrap; }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--gray-border); color: var(--text); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--gray-light); }
+
+  /* COSTO PREVIEW */
+  .costo-box { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 100%); color: white; border-radius: var(--radius-lg); padding: 16px 20px; margin: 12px 0; display: flex; align-items: center; justify-content: space-between; }
+  .costo-label { font-size: 13px; opacity: 0.85; }
+  .costo-valor { font-size: 28px; font-weight: 700; }
+  .costo-detalle { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+  /* FACTURA */
+  .factura { font-family: 'Courier New', monospace; font-size: 13px; background: #fafafa; border: 1px dashed #ccc; border-radius: var(--radius); padding: 20px; line-height: 1.9; color: #1a1a1a; white-space: pre-wrap; }
+  .factura-wrap { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; }
+
+  /* ALERT / MSG */
+  .alert { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .alert-success { background: var(--green-light); color: #166534; border: 1px solid #86efac; }
+  .alert-error { background: var(--red-light); color: #991b1b; border: 1px solid #fca5a5; }
+  .alert-info { background: var(--blue-light); color: var(--blue-dark); border: 1px solid #93c5fd; }
+  #msg-container { position: fixed; top: 70px; right: 20px; z-index: 200; width: 320px; }
+  .toast { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; margin-bottom: 8px; box-shadow: var(--shadow-md); animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 8px; }
+  @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateX(120%); } }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(0,0,0,0.2); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { font-size: 16px; font-weight: 600; }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 16px 20px; border-top: 1px solid var(--gray-border); display: flex; justify-content: flex-end; gap: 8px; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); padding: 4px; }
+
+  /* FOOTER */
+  .footer { text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px; margin-top: 8px; }
+
+  /* PRINT */
+  @media print {
+    .navbar, .tabs, .btn-group, #msg-container, .no-print { display: none !important; }
+    .factura { background: white; border: 1px solid #999; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="brand-logo">XYZ</div>
+    <span>Empresa XYZ — Sistema de Alquiler</span>
+  </div>
+  <div class="navbar-time" id="reloj"></div>
+</nav>
+
+<div id="msg-container"></div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modal-editar">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Editar registro</h3>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group"><label>Nombre del cliente</label><input class="form-control" id="edit-nombre"></div>
+        <div class="form-group"><label>Cédula / ID</label><input class="form-control" id="edit-cedula"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Hora de entrada</label><input type="time" class="form-control" id="edit-entrada"></div>
+        <div class="form-group"><label>Hora de salida</label><input type="time" class="form-control" id="edit-salida"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEdicion()">💾 Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('equipos',this)"><span class="tab-icon">🖥️</span> Equipos</button>
+    <button class="tab-btn" onclick="showTab('nuevo',this)"><span class="tab-icon">➕</span> Nuevo alquiler</button>
+    <button class="tab-btn" onclick="showTab('registros',this)"><span class="tab-icon">📋</span> Registros</button>
+    <button class="tab-btn" onclick="showTab('factura',this)"><span class="tab-icon">🧾</span> Factura</button>
+  </div>
+
+  <!-- ===== PANEL: EQUIPOS ===== -->
+  <div id="panel-equipos" class="panel active">
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="metric-card blue"><div class="metric-val" id="m-total">11</div><div class="metric-lbl">Total equipos</div></div>
+      <div class="metric-card green"><div class="metric-val" id="m-libres">11</div><div class="metric-lbl">Disponibles</div></div>
+      <div class="metric-card red"><div class="metric-val" id="m-ocupados">0</div><div class="metric-lbl">En uso</div></div>
+      <div class="metric-card amber"><div class="metric-val" id="m-ingresos">$0.00</div><div class="metric-lbl">Ingresos hoy</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗺️ Mapa de equipos — Estado en tiempo real</div>
+      <div class="equipo-grid" id="equipo-grid"></div>
+      <div style="display:flex;gap:12px;font-size:12px;color:var(--text-muted);margin-top:8px">
+        <span>🟢 Disponible</span>
+        <span>🔴 Ocupado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: NUEVO ALQUILER ===== -->
+  <div id="panel-nuevo" class="panel">
+    <div class="card">
+      <div class="card-title">👤 Datos del cliente</div>
+      <div class="grid-2">
+        <div class="form-group"><label>Nombre completo *</label><input class="form-control" id="n-nombre" placeholder="Ej. Juan Pérez" autocomplete="off"></div>
+        <div class="form-group"><label>Cédula / ID *</label><input class="form-control" id="n-cedula" placeholder="Ej. 8-888-8888"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🖥️ Selección de equipo y horario</div>
+      <div class="form-group">
+        <label>Equipo disponible *</label>
+        <select class="form-control" id="n-equipo">
+          <option value="">— Seleccione un equipo libre —</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>⏰ Hora de entrada *</label><input type="time" class="form-control" id="n-entrada"></div>
+        <div class="form-group"><label>⏰ Hora de salida *</label><input type="time" class="form-control" id="n-salida" onchange="calcularCosto()"></div>
+      </div>
+      <div id="costo-preview" style="display:none" class="costo-box">
+        <div>
+          <div class="costo-label">Costo estimado</div>
+          <div class="costo-valor" id="costo-val">$0.00</div>
+          <div class="costo-detalle" id="costo-detalle"></div>
+        </div>
+        <div style="font-size:40px;opacity:0.3">💰</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🛎️ Servicios adicionales</div>
+      <div class="svc-grid">
+        <div class="svc-item">
+          <input type="checkbox" id="svc-ibn" onchange="toggleSvc('ibn',this)">
+          <label for="svc-ibn">🖨️ Impresión B/N — $0.10/hoja</label>
+        </div>
+        <div class="svc-item">
+          <input type="checkbox" id="svc-ico" onchange="toggleSvc('ico',this)">
+          <label for="svc-ico">🖨️ Impresión Color — $0.25/hoja</label>
+        </div>
+        <div class="svc-item">
+          <input type="checkbox" id="svc-fot" onchange="toggleSvc('fot',this)">
+          <label for="svc-fot">📄 Fotocopiado — $0.05/copia</label>
+        </div>
+        <div class="svc-item">
+          <input type="checkbox" id="svc-esc" onchange="toggleSvc('esc',this)">
+          <label for="svc-esc">📠 Escáner — $0.15/página</label>
+        </div>
+      </div>
+      <div id="svc-extras"></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="registrarAlquiler()">✅ Registrar alquiler</button>
+      <button class="btn btn-outline" onclick="calcularCosto()">🔢 Calcular costo</button>
+      <button class="btn btn-outline" onclick="limpiarFormulario()">🗑️ Limpiar</button>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: REGISTROS ===== -->
+  <div id="panel-registros" class="panel">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div class="card-title" style="margin:0">📋 Historial de alquileres</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input class="form-control" id="buscar" placeholder="🔍 Buscar cliente o cédula..." style="width:220px" oninput="renderTabla()">
+          <select class="form-control" id="filtro-estado" style="width:140px" onchange="renderTabla()">
+            <option value="">Todos</option>
+            <option value="activo">En uso</option>
+            <option value="finalizado">Finalizados</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="exportarCSV()">📥 Exportar CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Cliente</th><th>Cédula</th><th>Equipo</th><th>Entrada</th><th>Salida</th><th>Tiempo</th><th>Servicios</th><th>Costo</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body"></tbody>
+        </table>
+      </div>
+      <div id="no-registros" style="text-align:center;padding:32px;color:var(--text-muted);font-size:14px;display:none">
+        📭 No hay registros que mostrar.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: FACTURA ===== -->
+  <div id="panel-factura" class="panel">
+    <div class="card">
+      <div class="card-title">🧾 Generar factura</div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div class="form-group" style="flex:1;min-width:200px;margin:0">
+          <label>Seleccionar registro</label>
+          <select class="form-control" id="sel-factura">
+            <option value="">— Seleccione un registro —</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="generarFactura()">🧾 Generar factura</button>
+      </div>
+    </div>
+    <div id="factura-output" style="display:none">
+      <div class="factura-wrap">
+        <div style="background:var(--blue-dark);color:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:18px;font-weight:700">EMPRESA XYZ</div>
+            <div style="font-size:12px;opacity:0.75">Servicios Tecnológicos — Panamá</div>
+          </div>
+          <div style="font-size:32px;opacity:0.4">🧾</div>
+        </div>
+        <div style="padding:20px">
+          <div class="factura" id="factura-content"></div>
+        </div>
+      </div>
+      <div class="btn-group no-print">
+        <button class="btn btn-success" onclick="window.print()">🖨️ Imprimir</button>
+        <button class="btn btn-outline" onclick="descargarFactura()">📥 Descargar .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Sistema de Alquiler — Empresa XYZ &nbsp;|&nbsp; Universidad Tecnológica de Panamá &nbsp;|&nbsp; 2025
+  </div>
+</div>
+
+<script>
+const TARIFA_HORA = 1.50;
+const SERVICIOS = {
+  ibn: { nombre: 'Impresión B/N', precio: 0.10, unidad: 'hoja' },
+  ico: { nombre: 'Impresión Color', precio: 0.25, unidad: 'hoja' },
+  fot: { nombre: 'Fotocopiado', precio: 0.05, unidad: 'copia' },
+  esc: { nombre: 'Escáner', precio: 0.15, unidad: 'página' }
+};
+
+const EQUIPOS_INIT = [
+  { id: 1, nombre: 'Laptop 1', tipo: 'laptop', ip: '192.168.1.101' },
+  { id: 2, nombre: 'Laptop 2', tipo: 'laptop', ip: '192.168.1.102' },
+  { id: 3, nombre: 'Laptop 3', tipo: 'laptop', ip: '192.168.1.103' },
+  { id: 4, nombre: 'PC Desktop 1', tipo: 'pc', ip: '192.168.1.104' },
+  { id: 5, nombre: 'PC Desktop 2', tipo: 'pc', ip: '192.168.1.105' },
+  { id: 6, nombre: 'PC Desktop 3', tipo: 'pc', ip: '192.168.1.106' },
+  { id: 7, nombre: 'PC Desktop 4', tipo: 'pc', ip: '192.168.1.107' },
+  { id: 8, nombre: 'PC Desktop 5', tipo: 'pc', ip: '192.168.1.108' },
+  { id: 9, nombre: 'PC Desktop 6', tipo: 'pc', ip: '192.168.1.109' },
+  { id: 10, nombre: 'PC Desktop 7', tipo: 'pc', ip: '192.168.1.110' },
+  { id: 11, nombre: 'Multifuncional', tipo: 'impresora', ip: '192.168.1.200' }
+];
+
+let registros = cargarRegistros();
+let nextId = registros.length ? Math.max(...registros.map(r => r.id)) + 1 : 1;
+let editandoId = null;
+
+function cargarRegistros() {
+  try { return JSON.parse(localStorage.getItem('xyz_v2') || '[]'); } catch { return []; }
+}
+function guardarRegistros() {
+  try { localStorage.setItem('xyz_v2', JSON.stringify(registros)); } catch(e) {}
+}
+
+function equiposEstado() {
+  const estado = {};
+  EQUIPOS_INIT.forEach(e => estado[e.id] = { libre: true, cliente: null });
+  registros.filter(r => r.activo).forEach(r => {
+    estado[r.equipoId] = { libre: false, cliente: r.cliente };
+  });
+  return estado;
+}
+
+function icono(tipo) {
+  if (tipo === 'laptop') return '💻';
+  if (tipo === 'impresora') return '🖨️';
+  return '🖥️';
+}
+
+function renderEquipos() {
+  const estado = equiposEstado();
+  const libres = Object.values(estado).filter(e => e.libre).length;
+  const ocupados = 11 - libres;
+  document.getElementById('m-libres').textContent = libres;
+  document.getElementById('m-ocupados').textContent = ocupados;
+  const ingresos = registros.reduce((sum, r) => sum + parseFloat(r.costo || 0), 0);
+  document.getElementById('m-ingresos').textContent = '$' + ingresos.toFixed(2);
+
+  const grid = document.getElementById('equipo-grid');
+  grid.innerHTML = EQUIPOS_INIT.map(eq => {
+    const est = estado[eq.id];
+    const cls = est.libre ? 'libre' : 'ocupado';
+    const badge = est.libre
+      ? '<span class="badge badge-libre">Libre</span>'
+      : `<span class="badge badge-ocupado">En uso</span><span class="badge badge-cliente">${est.cliente}</span>`;
+    return `<div class="equipo-card ${cls}">
+      <div class="equipo-icon">${icono(eq.tipo)}</div>
+      <div class="equipo-nombre">${eq.nombre}</div>
+      <div class="equipo-ip">${eq.ip}</div>
+      ${badge}
+    </div>`;
+  }).join('');
+}
+
+function renderSelectEquipos() {
+  const estado = equiposEstado();
+  const sel = document.getElementById('n-equipo');
+  const actual = sel.value;
+  sel.innerHTML = '<option value="">— Seleccione un equipo libre —</option>' +
+    EQUIPOS_INIT.filter(e => estado[e.id].libre).map(e =>
+      `<option value="${e.id}">${icono(e.tipo)} ${e.nombre} (${e.ip})</option>`
+    ).join('');
+  if (actual) sel.value = actual;
+}
+
+function renderSelectFactura() {
+  const sel = document.getElementById('sel-factura');
+  sel.innerHTML = '<option value="">— Seleccione un registro —</option>' +
+    [...registros].reverse().map(r =>
+      `<option value="${r.id}">#${String(r.id).padStart(4,'0')} — ${r.cliente} | ${r.equipo} | $${r.costo}</option>`
+    ).join('');
+}
+
+function minutos(entrada, salida) {
+  const [h1,m1] = entrada.split(':').map(Number);
+  const [h2,m2] = salida.split(':').map(Number);
+  return (h2*60+m2) - (h1*60+m1);
+}
+
+function fmtTiempo(mins) {
+  const h = Math.floor(mins/60), m = mins%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+function calcularCosto() {
+  const entrada = document.getElementById('n-entrada').value;
+  const salida = document.getElementById('n-salida').value;
+  if (!entrada || !salida) { document.getElementById('costo-preview').style.display='none'; return 0; }
+  const mins = minutos(entrada, salida);
+  if (mins <= 0) { document.getElementById('costo-preview').style.display='none'; return 0; }
+  const horas = mins / 60;
+  let costoEquipo = horas * TARIFA_HORA;
+  let costoSvc = 0;
+  let detalles = [`Equipo: ${horas.toFixed(2)}h × $${TARIFA_HORA} = $${costoEquipo.toFixed(2)}`];
+  Object.keys(SERVICIOS).forEach(k => {
+    const chk = document.getElementById('svc-'+k);
+    if (chk && chk.checked) {
+      const qty = parseInt(document.getElementById('qty-'+k)?.value || 0);
+      if (qty > 0) {
+        const sub = qty * SERVICIOS[k].precio;
+        costoSvc += sub;
+        detalles.push(`${SERVICIOS[k].nombre}: ${qty} × $${SERVICIOS[k].precio} = $${sub.toFixed(2)}`);
+      }
+    }
+  });
+  const total = costoEquipo + costoSvc;
+  document.getElementById('costo-val').textContent = '$' + total.toFixed(2);
+  document.getElementById('costo-detalle').textContent = detalles.join(' | ');
+  document.getElementById('costo-preview').style.display = 'flex';
+  return total;
+}
+
+function toggleSvc(k, chk) {
+  const container = document.getElementById('svc-extras');
+  const divId = 'div-svc-' + k;
+  let existing = document.getElementById(divId);
+  if (chk.checked) {
+    if (!existing) {
+      const div = document.createElement('div');
+      div.id = divId;
+      div.className = 'svc-qty';
+      div.innerHTML = `<label>${SERVICIOS[k].nombre}:</label>
+        <input type="number" id="qty-${k}" min="0" value="1" style="width:70px" oninput="calcularCosto()">
+        <span>${SERVICIOS[k].unidad}(s)</span>`;
+      container.appendChild(div);
+    }
+  } else {
+    if (existing) existing.remove();
+  }
+  calcularCosto();
+}
+
+function registrarAlquiler() {
+  const nombre = document.getElementById('n-nombre').value.trim();
+  const cedula = document.getElementById('n-cedula').value.trim();
+  const eqId = parseInt(document.getElementById('n-equipo').value);
+  const entrada = document.getElementById('n-entrada').value;
+  const salida = document.getElementById('n-salida').value;
+
+  if (!nombre) { toast('Ingrese el nombre del cliente.', 'error'); return; }
+  if (!cedula) { toast('Ingrese la cédula del cliente.', 'error'); return; }
+  if (!eqId) { toast('Seleccione un equipo.', 'error'); return; }
+  if (!entrada || !salida) { toast('Ingrese hora de entrada y salida.', 'error'); return; }
+  const mins = minutos(entrada, salida);
+  if (mins <= 0) { toast('La hora de salida debe ser posterior a la entrada.', 'error'); return; }
+
+  const total = calcularCosto();
+  const eq = EQUIPOS_INIT.find(e => e.id === eqId);
+  const servicios = [];
+  Object.keys(SERVICIOS).forEach(k => {
+    const chk = document.getElementById('svc-'+k);
+    if (chk && chk.checked) {
+      const qty = parseInt(document.getElementById('qty-'+k)?.value || 0);
+      if (qty > 0) servicios.push({ ...SERVICIOS[k], cantidad: qty, subtotal: (qty * SERVICIOS[k].precio).toFixed(2) });
+    }
+  });
+
+  const reg = {
+    id: nextId++,
+    cliente: nombre, cedula,
+    equipoId: eqId, equipo: eq.nombre, equipoIP: eq.ip,
+    entrada, salida,
+    tiempo: fmtTiempo(mins),
+    costo: total.toFixed(2),
+    servicios,
+    activo: true,
+    fecha: new Date().toLocaleDateString('es-PA'),
+    hora_registro: new Date().toLocaleTimeString('es-PA', { hour: '2-digit', minute: '2-digit' })
+  };
+
+  registros.push(reg);
+  guardarRegistros();
+  renderEquipos();
+  renderSelectEquipos();
+  renderTabla();
+  renderSelectFactura();
+  limpiarFormulario();
+  toast(`✅ Alquiler registrado — ${eq.nombre} para ${nombre} — Total: $${reg.costo}`, 'success');
+}
+
+function limpiarFormulario() {
+  ['n-nombre','n-cedula','n-entrada','n-salida'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('n-equipo').value = '';
+  Object.keys(SERVICIOS).forEach(k => {
+    const chk = document.getElementById('svc-'+k);
+    if (chk) chk.checked = false;
+    const div = document.getElementById('div-svc-'+k);
+    if (div) div.remove();
+  });
+  document.getElementById('costo-preview').style.display = 'none';
+}
+
+function renderTabla() {
+  const filtro = document.getElementById('buscar').value.toLowerCase();
+  const filtroEstado = document.getElementById('filtro-estado').value;
+  let lista = [...registros].reverse().filter(r => {
+    const match = r.cliente.toLowerCase().includes(filtro) || r.cedula.includes(filtro) || r.equipo.toLowerCase().includes(filtro);
+    const estadoOk = !filtroEstado || (filtroEstado === 'activo' ? r.activo : !r.activo);
+    return match && estadoOk;
+  });
+
+  const tbody = document.getElementById('tabla-body');
+  const noReg = document.getElementById('no-registros');
+
+  if (!lista.length) {
+    tbody.innerHTML = '';
+    noReg.style.display = 'block';
+    return;
+  }
+  noReg.style.display = 'none';
+
+  tbody.innerHTML = lista.map(r => {
+    const svcsStr = r.servicios && r.servicios.length
+      ? r.servicios.map(s => `${s.nombre} (${s.cantidad})`).join(', ')
+      : '—';
+    const estadoBadge = r.activo
+      ? '<span class="badge badge-ocupado">En uso</span>'
+      : '<span class="badge" style="background:#e5e7eb;color:#374151">Finalizado</span>';
+    return `<tr>
+      <td><strong>#${String(r.id).padStart(4,'0')}</strong><br><span style="font-size:10px;color:var(--text-muted)">${r.fecha}</span></td>
+      <td><strong>${r.cliente}</strong></td>
+      <td style="font-family:monospace;font-size:12px">${r.cedula}</td>
+      <td>${icono(EQUIPOS_INIT.find(e=>e.id===r.equipoId)?.tipo||'pc')} ${r.equipo}</td>
+      <td>${r.entrada}</td>
+      <td>${r.salida}</td>
+      <td>${r.tiempo} h</td>
+      <td style="font-size:11px;max-width:120px">${svcsStr}</td>
+      <td><strong style="color:var(--green)">$${r.costo}</strong></td>
+      <td>${estadoBadge}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="abrirModal(${r.id})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarReg(${r.id})">🗑️</button>
+          ${r.activo ? `<button class="btn btn-success btn-sm" onclick="cerrarSesion(${r.id})">✔️ Cerrar</button>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="irFactura(${r.id})">🧾</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function eliminarReg(id) {
+  if (!confirm('¿Está seguro de eliminar este registro? Esta acción no se puede deshacer.')) return;
+  registros = registros.filter(r => r.id !== id);
+  guardarRegistros();
+  renderEquipos(); renderSelectEquipos(); renderTabla(); renderSelectFactura();
+  toast('Registro eliminado.', 'success');
+}
+
+function cerrarSesion(id) {
+  const r = registros.find(x => x.id === id);
+  if (r) { r.activo = false; guardarRegistros(); renderEquipos(); renderSelectEquipos(); renderTabla(); renderSelectFactura(); toast(`Sesión cerrada — ${r.equipo} liberado.`, 'success'); }
+}
+
+function abrirModal(id) {
+  editandoId = id;
+  const r = registros.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('edit-nombre').value = r.cliente;
+  document.getElementById('edit-cedula').value = r.cedula;
+  document.getElementById('edit-entrada').value = r.entrada;
+  document.getElementById('edit-salida').value = r.salida;
+  document.getElementById('modal-editar').classList.add('open');
+}
+
+function cerrarModal() { document.getElementById('modal-editar').classList.remove('open'); editandoId = null; }
+
+function guardarEdicion() {
+  const r = registros.find(x => x.id === editandoId);
+  if (!r) return;
+  r.cliente = document.getElementById('edit-nombre').value.trim() || r.cliente;
+  r.cedula = document.getElementById('edit-cedula').value.trim() || r.cedula;
+  r.entrada = document.getElementById('edit-entrada').value || r.entrada;
+  r.salida = document.getElementById('edit-salida').value || r.salida;
+  const mins = minutos(r.entrada, r.salida);
+  if (mins > 0) {
+    r.tiempo = fmtTiempo(mins);
+    const svcsTotal = (r.servicios||[]).reduce((a,s) => a + parseFloat(s.subtotal||0), 0);
+    r.costo = ((mins/60) * TARIFA_HORA + svcsTotal).toFixed(2);
+  }
+  guardarRegistros();
+  cerrarModal();
+  renderTabla(); renderSelectFactura();
+  toast('Registro actualizado correctamente.', 'success');
+}
+
+function irFactura(id) {
+  showTab('factura', document.querySelector('.tab-btn:nth-child(4)'));
+  document.getElementById('sel-factura').value = id;
+  generarFactura();
+}
+
+function generarFactura() {
+  const id = parseInt(document.getElementById('sel-factura').value);
+  const r = registros.find(x => x.id === id);
+  if (!r) { toast('Seleccione un registro válido.', 'error'); return; }
+
+  const linea = (txt, ancho=46) => txt.padEnd(ancho);
+  const sep = '═'.repeat(48);
+  const sep2 = '─'.repeat(48);
+
+  let svcs = '  (Ninguno)';
+  if (r.servicios && r.servicios.length) {
+    svcs = r.servicios.map(s =>
+      `  ${s.nombre.padEnd(22)}${String(s.cantidad).padStart(3)} × $${parseFloat(s.precio).toFixed(2)} = $${s.subtotal}`
+    ).join('\n');
+  }
+
+  const costoEquipo = ((minutos(r.entrada, r.salida) / 60) * TARIFA_HORA).toFixed(2);
+  const costoPago = parseFloat(r.costo).toFixed(2);
+
+  const texto = `${sep}
+         EMPRESA XYZ — SERVICIOS TECNOLÓGICOS
+              Panamá, República de Panamá
+${sep}
+  Factura N°: #${String(r.id).padStart(6,'0')}    Fecha: ${r.fecha}
+  Registrado: ${r.hora_registro}
+${sep2}
+  CLIENTE
+  Nombre:   ${r.cliente}
+  Cédula:   ${r.cedula}
+${sep2}
+  DETALLE DEL SERVICIO
+  Equipo:   ${r.equipo} (${r.equipoIP||'—'})
+  Entrada:  ${r.entrada}       Salida: ${r.salida}
+  Tiempo:   ${r.tiempo} horas
+  Tarifa:   $${TARIFA_HORA.toFixed(2)}/hora
+
+  Alquiler equipo:              $${costoEquipo}
+${sep2}
+  SERVICIOS ADICIONALES:
+${svcs}
+${sep2}
+  TOTAL A PAGAR:                $${costoPago}
+${sep}
+   Gracias por preferir Empresa XYZ
+   Conserve esta factura para su garantía
+${sep}`;
+
+  document.getElementById('factura-content').textContent = texto;
+  document.getElementById('factura-output').style.display = 'block';
+  document.getElementById('factura-output').scrollIntoView({ behavior: 'smooth' });
+}
+
+function descargarFactura() {
+  const content = document.getElementById('factura-content').textContent;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'factura_xyz.txt'; a.click();
+}
+
+function exportarCSV() {
+  const header = 'ID,Cliente,Cédula,Equipo,Entrada,Salida,Tiempo,Costo,Fecha,Estado';
+  const rows = registros.map(r =>
+    `#${r.id},"${r.cliente}","${r.cedula}","${r.equipo}",${r.entrada},${r.salida},${r.tiempo},${r.costo},${r.fecha},${r.activo?'En uso':'Finalizado'}`
+  );
+  const blob = new Blob([header + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'registros_xyz.csv'; a.click();
+}
+
+function toast(msg, tipo='success') {
+  const c = document.getElementById('msg-container');
+  const el = document.createElement('div');
+  el.className = 'toast alert-' + (tipo==='error'?'error':'success');
+  el.innerHTML = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.animation = 'fadeOut 0.4s forwards'; setTimeout(() => el.remove(), 400); }, 3500);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  if (id === 'equipos') renderEquipos();
+  if (id === 'nuevo') renderSelectEquipos();
+  if (id === 'registros') renderTabla();
+  if (id === 'factura') renderSelectFactura();
+}
+
+// Reloj en tiempo real
+function actualizarReloj() {
+  document.getElementById('reloj').textContent = new Date().toLocaleString('es-PA', { weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+setInterval(actualizarReloj, 1000);
+actualizarReloj();
+
+// Cerrar modal al hacer click fuera
+document.getElementById('modal-editar').addEventListener('click', function(e) { if (e.target === this) cerrarModal(); });
+
+// Init
+renderEquipos();
+renderTabla();
+renderSelectFactura();
+</script>
+</body>
+</html>
